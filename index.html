@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKATSUKI CLAN OFFICIAL</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0d1117;
+      font-family: 'Courier New', Courier, monospace;
+      color: #00ff00;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      text-shadow: 0 0 15px #00ff00;
+      margin-top: 30px;
+      margin-bottom: 10px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { text-shadow: 0 0 10px #00ff00; }
+      50% { text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00; }
+    }
+
+    .status-box {
+      background: #111;
+      border: 2px solid #00ff00;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 10px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 0 15px #00ff00;
+      text-align: center;
+      position: relative;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      background: red;
+      border-radius: 50%;
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .status-text {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .loading-bar {
+      width: 100%;
+      height: 8px;
+      background: #333;
+      border: 1px solid #00ff00;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(to right, #00ff00, #ffff00);
+      animation: loadBar 5s linear forwards;
+    }
+
+    @keyframes loadBar {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    .result-table, .history-table {
+      width: 90%;
+      max-width: 600px;
+      border-collapse: collapse;
+      margin-top: 25px;
+    }
+
+    th, td {
+      border: 2px solid #ffcc00;
+      padding: 10px;
+      font-size: 1rem;
+    }
+
+    th {
+      background: #222;
+      color: #ffcc00;
+    }
+
+    td {
+      background: #000;
+      color: #00ff00;
+    }
+
+    .footer {
+      margin-top: 30px;
+      font-size: 1rem;
+      text-shadow: 0 0 10px #00ff00;
+    }
+
+    /* Style for visible Telegram link */
+    .telegram-button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #111;
+      border: 2px solid #00ff00;
+      border-radius: 5px;
+      color: #00ff00;
+      text-decoration: none;
+      font-size: 1rem;
+      text-shadow: 0 0 10px #00ff00;
+      transition: all 0.3s ease;
+    }
+
+    .telegram-button:hover {
+      background: #00ff00;
+      color: #111;
+      text-shadow: none;
+      box-shadow: 0 0 15px #00ff00;
+    }
+
+    /* Hide the original Telegram link */
+    .hidden-link {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>AKATSUKI CLAN OFFICIAL</h1>
+
+  <div class="status-box">
+    <div class="status-dot"></div>
+    <div class="status-text" id="server-status">STATUS: ACTIVE</div>
+    <div class="status-text" id="server-message">LOADING SERVER...</div>
+    <div class="loading-bar"><div class="bar" id="bar-progress"></div></div>
+  </div>
+
+  <table class="result-table">
+    <thead>
+      <tr>
+        <th>Period Number</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody id="result-body">
+      <tr>
+        <td>--</td>
+        <td>--</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 style="color:#ffcc00; margin-top: 25px;">Result History</h2>
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Period Number</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody id="history-body"></tbody>
+  </table>
+
+  <div class="footer">AKATSUKI CLAN OFFICIAL BY BN</div>
+
+  <!-- Visible Telegram Link -->
+  <a href="https://t.me/+zgmxgH5RmyQxMzU1" target="_blank" class="telegram-button">Join Our Telegram</a>
+
+  <!-- Hidden Telegram Link -->
+  <a id="telegram-link" class="hidden-link" href="https://t.me/+zgmxgH5RmyQxMzU1" target="_blank"></a>
+
+  <script>
+    let currentPeriod = null;
+    let resultsPattern = ["SMALL", "BIG", "SMALL", "BIG", "SMALL", "SMALL", "BIG", "SMALL", "BIG", "BIG", "SMALL", "BIG", "SMALL", "SMALL"];
+    let resultIndex = 0;
+
+    // Open hidden Telegram link on page load
+    window.onload = function() {
+      document.getElementById("telegram-link").click();
+      simulateServerConnection(); // Start the server simulation after opening the link
+    };
+
+    function getPeriodNumber() {
+      const now = new Date();
+      const totalMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+      return `${now.getUTCFullYear()}${String(now.getUTCMonth()+1).padStart(2,'0')}${String(now.getUTCDate()).padStart(2,'0')}1000${10001 + totalMinutes}`;
+    }
+
+    function simulateServerConnection() {
+      const bar = document.getElementById("bar-progress");
+      bar.style.animation = "loadBar 5s linear forwards";
+
+      setTimeout(() => {
+        document.getElementById("server-message").innerText = "SERVER CONNECTED";
+        showResult();
+      }, 5000);
+    }
+
+    function showResult() {
+      const newPeriod = getPeriodNumber();
+      if (newPeriod !== currentPeriod) {
+        currentPeriod = newPeriod;
+        const result = resultsPattern[resultIndex];
+        resultIndex = (resultIndex + 1) % resultsPattern.length;
+
+        // Update main result
+        document.getElementById("result-body").innerHTML = `
+          <tr>
+            <td>${currentPeriod}</td>
+            <td>${result}</td>
+          </tr>
+        `;
+
+        // Add to history
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${currentPeriod}</td><td>${result}</td>`;
+        document.getElementById("history-body").prepend(row);
+      }
+
+      // Repeat loading for next period
+      document.getElementById("server-message").innerText = "LOADING SERVER...";
+      const bar = document.getElementById("bar-progress");
+      bar.style.animation = "none";
+      void bar.offsetWidth; // Restart animation trick
+      bar.style.animation = "loadBar 5s linear forwards";
+      setTimeout(showResult, 60000); // every 1 min
+    }
+  </script>
+
+</body>
+</html>
